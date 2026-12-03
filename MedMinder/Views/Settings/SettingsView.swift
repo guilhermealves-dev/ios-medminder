@@ -5,6 +5,7 @@ public struct SettingsView: View {
     @ObservedObject var storage = StorageService.shared
     @ObservedObject var language = LanguageManager.shared
     @State private var notificationsAuthorized = false
+    @State private var scheduledAlertsCount = 0
     @State private var showingTestNotificationAlert = false
     @State private var showingClearConfirmation = false
     @AppStorage("selected_global_sound") private var selectedGlobalSound: String = "default"
@@ -43,6 +44,13 @@ public struct SettingsView: View {
                             .font(.subheadline)
                             .fontWeight(.semibold)
                         }
+                    }
+                    
+                    HStack {
+                        Label(loc("scheduled_alerts_label"), systemImage: "calendar.badge.clock")
+                        Spacer()
+                        Text(String(format: loc("scheduled_alerts_value"), scheduledAlertsCount))
+                            .foregroundColor(.secondary)
                     }
                     
                     Button {
@@ -99,6 +107,7 @@ public struct SettingsView: View {
                     Toggle(loc("persistent_reminders"), isOn: $persistentRemindersEnabled)
                         .onChange(of: persistentRemindersEnabled) { _ in
                             NotificationManager.shared.rescheduleAllReminders(for: storage.medications)
+                            refreshScheduledCount()
                         }
                     
                     if persistentRemindersEnabled {
@@ -115,6 +124,7 @@ public struct SettingsView: View {
                         }
                         .onChange(of: persistentRemindersCount) { _ in
                             NotificationManager.shared.rescheduleAllReminders(for: storage.medications)
+                            refreshScheduledCount()
                         }
                     }
                     
@@ -161,7 +171,7 @@ public struct SettingsView: View {
                     HStack {
                         Label(loc("version_label"), systemImage: "number")
                         Spacer()
-                        Text("1.0.7")
+                        Text("1.0.8")
                             .foregroundColor(.secondary)
                     }
                     HStack {
@@ -188,6 +198,7 @@ public struct SettingsView: View {
                 Button(loc("cancel"), role: .cancel) {}
                 Button(loc("clear_button"), role: .destructive) {
                     storage.clearAllData()
+                    refreshScheduledCount()
                 }
             } message: {
                 Text(loc("clear_all_confirm_msg"))
@@ -201,11 +212,22 @@ public struct SettingsView: View {
                 self.notificationsAuthorized = (settings.authorizationStatus == .authorized)
             }
         }
+        refreshScheduledCount()
+    }
+    
+    private func refreshScheduledCount() {
+        NotificationManager.shared.fetchPendingDoseNotificationCount { count in
+            self.scheduledAlertsCount = count
+        }
     }
     
     private func requestNotificationPermission() {
         NotificationManager.shared.requestAuthorization { granted in
             self.notificationsAuthorized = granted
+            if granted {
+                NotificationManager.shared.rescheduleAllReminders(for: storage.medications)
+                refreshScheduledCount()
+            }
         }
     }
     

@@ -196,6 +196,8 @@ public final class LanguageManager: ObservableObject {
         case "status_enabled": return isPt ? "Ativado" : "Enabled"
         case "action_enable": return isPt ? "Ativar" : "Enable"
         case "send_test_reminder": return isPt ? "Enviar Teste de Lembrete (5 seg)" : "Send Test Reminder (5 sec)"
+        case "scheduled_alerts_label": return isPt ? "Alertas Agendados no iOS" : "Scheduled iOS Alerts"
+        case "scheduled_alerts_value": return isPt ? "%d ativos" : "%d active"
         case "reminders_footer": return isPt ? "O MedMinder usa notificações locais do iOS para avisar quando for a hora de cada remédio." : "MedMinder uses local iOS notifications to alert you when it's time for each dose."
         case "preferences_section": return isPt ? "Preferências" : "Preferences"
         case "persistent_reminders": return isPt ? "Lembretes Insistentes (a cada 10 min)" : "Persistent Reminders (every 10m)"

@@ -67,6 +67,7 @@ public final class StorageService: ObservableObject {
         medications.removeAll()
         doseLogs.removeAll()
         saveData()
+        NotificationManager.shared.rescheduleAllReminders(for: [])
     }
     
     private func cleanupLegacySampleDataIfNeeded() {
