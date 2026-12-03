@@ -47,6 +47,8 @@ public enum MealInstruction: String, CaseIterable, Codable, Identifiable {
     case beforeMeal = "Before meal"
     case withMeal = "With meal"
     case afterMeal = "After meal"
+    case onWaking = "On waking"
+    case beforeSleep = "Before sleep"
     
     public var id: String { rawValue }
     
@@ -56,6 +58,8 @@ public enum MealInstruction: String, CaseIterable, Codable, Identifiable {
         case .beforeMeal: return loc("meal_before")
         case .withMeal: return loc("meal_with")
         case .afterMeal: return loc("meal_after")
+        case .onWaking: return loc("meal_on_waking")
+        case .beforeSleep: return loc("meal_before_sleep")
         }
     }
     
@@ -65,6 +69,8 @@ public enum MealInstruction: String, CaseIterable, Codable, Identifiable {
         case .beforeMeal: return "fork.knife.circle"
         case .withMeal: return "fork.knife"
         case .afterMeal: return "cup.and.saucer.fill"
+        case .onWaking: return "sunrise"
+        case .beforeSleep: return "bed.double.fill"
         }
     }
 }

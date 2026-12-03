@@ -120,6 +120,11 @@ public final class StorageService: ObservableObject {
         var items: [DailyDoseItem] = []
         
         for med in medications where med.isActive {
+            // Only show medication starting from the day it was created
+            let targetDay = calendar.startOfDay(for: date)
+            let createdDay = calendar.startOfDay(for: med.createdAt)
+            guard targetDay >= createdDay else { continue }
+            
             // Check frequency
             var shouldInclude = false
             switch med.frequency {

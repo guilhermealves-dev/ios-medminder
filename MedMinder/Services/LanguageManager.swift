@@ -94,6 +94,8 @@ public final class LanguageManager: ObservableObject {
         case "meal_before": return isPt ? "Antes da refeição" : "Before meal"
         case "meal_with": return isPt ? "Com a refeição" : "With meal"
         case "meal_after": return isPt ? "Após a refeição" : "After meal"
+        case "meal_on_waking": return isPt ? "Ao acordar" : "On waking"
+        case "meal_before_sleep": return isPt ? "Antes de dormir" : "Before sleep"
             
         // MARK: Frequencies
         case "freq_everyday": return isPt ? "Todos os dias" : "Every day"
@@ -131,7 +133,7 @@ public final class LanguageManager: ObservableObject {
         case "appearance": return isPt ? "Aparência do Remédio" : "Pill Appearance"
         case "schedule": return isPt ? "Frequência e Rotina" : "Schedule"
         case "frequency_label": return isPt ? "Frequência" : "Frequency"
-        case "meal_label": return isPt ? "Tomar com alimento?" : "Take with food?"
+        case "meal_label": return isPt ? "Orientação" : "Instructions"
         case "dose_times_header": return isPt ? "Horários das Doses" : "Dose Times"
         case "dose_number": return isPt ? "Dose %d" : "Dose %d"
         case "add_another_time": return isPt ? "Adicionar Horário de Dose" : "Add Another Dose Time"
