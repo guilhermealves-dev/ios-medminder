@@ -171,7 +171,7 @@ public struct SettingsView: View {
                     HStack {
                         Label(loc("version_label"), systemImage: "number")
                         Spacer()
-                        Text("1.0.8")
+                        Text("1.0.9")
                             .foregroundColor(.secondary)
                     }
                     HStack {
