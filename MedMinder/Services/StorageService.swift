@@ -9,64 +9,77 @@ public final class StorageService: ObservableObject {
     @Published public var doseLogs: [DoseLog] = []
     @Published public var selectedDate: Date = Date()
     
-    private let medicationsFileName = "medications.json"
-    private let logsFileName = "dose_logs.json"
-    
-    private var documentsDirectory: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-    }
-    
-    private var medicationsURL: URL {
-        documentsDirectory.appendingPathComponent(medicationsFileName)
-    }
-    
-    private var logsURL: URL {
-        documentsDirectory.appendingPathComponent(logsFileName)
-    }
-    
-    public init() {
+    private let medicationsStore: JSONFileStore<Medication>
+    private let logsStore: JSONFileStore<DoseLog>
+
+    public init(documentsDirectory: URL) {
+        self.medicationsStore = JSONFileStore(directory: documentsDirectory, fileName: "medications.json")
+        self.logsStore = JSONFileStore(directory: documentsDirectory, fileName: "dose_logs.json")
         loadData()
-        
+
         // One-time cleanup of legacy demo medications if present
         cleanupLegacySampleDataIfNeeded()
-        
+
         // Refresh all notification triggers to ensure correct weekday matching
         NotificationManager.shared.rescheduleAllReminders(for: medications)
     }
     
+    public convenience init() {
+        self.init(
+            documentsDirectory: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        )
+    }
+
     // MARK: - Persistence
-    
+
     public func loadData() {
-        // Load Medications
-        if let data = try? Data(contentsOf: medicationsURL),
-           let decoded = try? JSONDecoder().decode([Medication].self, from: data) {
-            self.medications = decoded
+        var needsRewrite = false
+
+        switch medicationsStore.load() {
+        case .loaded(let items, let migratedFromLegacy):
+            medications = items
+            needsRewrite = needsRewrite || migratedFromLegacy
+        case .recoveredFromBackup(let items):
+            medications = items
+            needsRewrite = true
+        case .empty, .corruptedQuarantined(_), .unsupportedSchema(_):
+            // Corrupt files were quarantined by the store (never deleted);
+            // a newer-schema file is left untouched and saveData() will
+            // refuse to overwrite it.
+            medications = []
         }
-        
-        // Load Logs
-        if let data = try? Data(contentsOf: logsURL),
-           let decoded = try? JSONDecoder().decode([DoseLog].self, from: data) {
-            self.doseLogs = decoded
+
+        switch logsStore.load() {
+        case .loaded(let items, let migratedFromLegacy):
+            doseLogs = items
+            needsRewrite = needsRewrite || migratedFromLegacy
+        case .recoveredFromBackup(let items):
+            doseLogs = items
+            needsRewrite = true
+        case .empty, .corruptedQuarantined(_), .unsupportedSchema(_):
+            doseLogs = []
+        }
+
+        // Persist the migrated/recovered data right away in the current
+        // schema so the on-disk format is normalized even if the user
+        // makes no changes in this session.
+        if needsRewrite {
+            saveData()
         }
     }
-    
+
     public func saveData() {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .prettyPrinted
-        
-        if let data = try? encoder.encode(medications) {
-            try? data.write(to: medicationsURL)
-        }
-        
-        if let data = try? encoder.encode(doseLogs) {
-            try? data.write(to: logsURL)
-        }
+        try? medicationsStore.save(medications)
+        try? logsStore.save(doseLogs)
     }
-    
+
     public func clearAllData() {
         medications.removeAll()
         doseLogs.removeAll()
         saveData()
+        // Explicit clear: do not keep the cleared data in the backups.
+        medicationsStore.removeBackup()
+        logsStore.removeBackup()
         NotificationManager.shared.rescheduleAllReminders(for: [])
     }
     
