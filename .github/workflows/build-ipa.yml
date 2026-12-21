@@ -18,6 +18,11 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      - name: Run Persistence Tests
+        run: |
+          swiftc MedMinder/Services/JSONFileStore.swift Tests/JSONFileStoreTests/main.swift -o /tmp/json-store-tests
+          /tmp/json-store-tests
+
       - name: Select Xcode 16
         run: |
           ls -d /Applications/Xcode*
